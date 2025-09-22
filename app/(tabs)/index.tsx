@@ -3,11 +3,11 @@ import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport } from 'ai';
 import { fetch as expoFetch } from 'expo/fetch';
 import { useState } from 'react';
-import { SafeAreaView, ScrollView, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 export default function HomeScreen() {
   const [input, setInput] = useState('');
-  const { messages, error, sendMessage } = useChat({
+  const { messages, error, sendMessage, status } = useChat({
     transport: new DefaultChatTransport({
       fetch: expoFetch as unknown as typeof globalThis.fetch,
       api: generateAPIUrl('/api/chat'),
@@ -18,7 +18,9 @@ export default function HomeScreen() {
   if (error) return <Text>{error.message}</Text>;
 
   return (
-    <SafeAreaView style={{ height: '100%' }}>
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      style={styles.container}>
       <View
         style={{
           height: '95%',
@@ -51,7 +53,7 @@ export default function HomeScreen() {
 
         <View style={{ marginTop: 8 }}>
           <TextInput
-            style={{ backgroundColor: 'white', padding: 8 }}
+            style={styles.textInput}
             placeholder="Say something..."
             value={input}
             onChange={e => setInput(e.nativeEvent.text)}
@@ -64,6 +66,20 @@ export default function HomeScreen() {
           />
         </View>
       </View>
-    </SafeAreaView>
+    </KeyboardAvoidingView>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#fff',
+  },
+  textInput: {
+    height: 40,
+    borderColor: '#000000',
+    borderBottomWidth: 1,
+    marginBottom: 36,
+    backgroundColor: '#11b186ff',
+  },
+});
